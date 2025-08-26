@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horiba Biochem Quotation System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e8f0 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+        
+        header {
+            background: #003366;
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 32px;
+            font-weight: bold;
+            margin-right: 15px;
+            color: #00a0e9;
+        }
+        
+        .company-name {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .header-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary {
+            background: #00a0e9;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0088c7;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 2px solid white;
+            color: white;
+        }
+        
+        .btn-outline:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .main-content {
+            display: flex;
+            min-height: 600px;
+        }
+        
+        .carousel-container {
+            width: 30%;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .carousel-title {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #003366;
+            text-align: center;
+        }
+        
+        .carousel-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .carousel-step {
+            padding: 15px;
+            border-radius: 8px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .carousel-step.active {
+            border-color: #00a0e9;
+            background: #e6f7ff;
+        }
+        
+        .carousel-step.completed {
+            border-color: #28a745;
+            background: #f0fff4;
+        }
+        
+        .step-icon {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #e0e0e0;
+            color: #666;
+            font-weight: bold;
+        }
+        
+        .active .step-icon {
+            background: #00a0e9;
+            color: white;
+        }
+        
+        .completed .step-icon {
+            background: #28a745;
+            color: white;
+        }
+        
+        .step-text {
+            flex: 1;
+        }
+        
+        .step-title {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .step-desc {
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .carousel-controls {
+            margin-top: auto;
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .content-area {
+            width: 70%;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-header {
+            font-size: 22px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            color: #003366;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+            flex: 1;
+            overflow-y: auto;
+            max-height: 450px;
+            padding: 5px;
+        }
+        
+        .product-card {
+            background: white;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .product-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            border-color: #00a0e9;
+        }
+        
+        .product-card.selected {
+            border-color: #00a0e9;
+            background: #e6f7ff;
+        }
+        
+        .product-code {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .product-name {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #003366;
+        }
+        
+        .product-price {
+            font-size: 14px;
+            color: #00a0e9;
+            font-weight: 600;
+        }
+        
+        .product-quantity {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            gap: 10px;
+        }
+        
+        .quantity-control {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f0f0f0;
+            cursor: pointer;
+            border: none;
+            font-weight: bold;
+        }
+        
+        .quantity-value {
+            font-weight: 600;
+        }
+        
+        .summary-container {
+            background: #f8f9fa;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .summary-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #003366;
+        }
+        
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        .summary-total {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 0;
+            font-weight: 600;
+            font-size: 18px;
+            color: #003366;
+        }
+        
+        .navigation-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 20px 0 10px;
+            color: #003366;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+        
+        @media (max-width: 900px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .carousel-container, .content-area {
+                width: 100%;
+            }
+            
+            .carousel-container {
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="logo">H</div>
+                <div class="company-name">Horiba Biochem</div>
+            </div>
+            <div class="header-controls">
+                <button class="btn btn-outline"><i class="fas fa-download"></i> Export</button>
+                <button class="btn btn-primary"><i class="fas fa-file-pdf"></i> Generate Quote</button>
+            </div>
+        </header>
+        
+        <div class="main-content">
+            <div class="carousel-container">
+                <div class="carousel-title">Quotation Builder</div>
+                
+                <div class="carousel-steps">
+                    <div class="carousel-step active">
+                        <div class="step-icon">1</div>
+                        <div class="step-text">
+                            <div class="step-title">Select Equipment</div>
+                            <div class="step-desc">Choose analyzers and systems</div>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-step">
+                        <div class="step-icon">2</div>
+                        <div class="step-text">
+                            <div class="step-title">Reagents & Consumables</div>
+                            <div class="step-desc">Add reagents and test kits</div>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-step">
+                        <div class="step-icon">3</div>
+                        <div class="step-text">
+                            <div class="step-title">Controls & Calibrators</div>
+                            <div class="step-desc">Add quality control products</div>
+                        </div>
+                    </div>
+                    
+                    <div class="carousel-step">
+                        <div class="step-icon">4</div>
+                        <div class="step-text">
+                            <div class="step-title">Review & Submit</div>
+                            <div class="step-desc">Finalize your quotation</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="carousel-controls">
+                    <button class="btn btn-outline" style="color: #003366; border-color: #003366;">
+                        <i class="fas fa-chevron-left"></i> Previous
+                    </button>
+                    <button class="btn btn-primary">
+                        Next <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="content-area">
+                <div class="content-header">Select Equipment</div>
+                
+                <div class="section-title">Analyzers & Systems</div>
+                <div class="products-grid">
+                    <div class="product-card selected">
+                        <div class="product-code">5390030311</div>
+                        <div class="product-name">Yumizen C240 (without ISE)</div>
+                        <div class="product-price">R$ 84,230.79</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">1</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-code">5390030302</div>
+                        <div class="product-name">Yumizen C240 (with ISE)</div>
+                        <div class="product-price">R$ 120,676.81</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-code">5390030329</div>
+                        <div class="product-name">Yumizen C560 (without ISE)</div>
+                        <div class="product-price">R$ 292,139.92</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-code">5390030320</div>
+                        <div class="product-name">Yumizen C560 (with ISE)</div>
+                        <div class="product-price">R$ 328,585.94</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="section-title">Consumables & Supplies</div>
+                <div class="products-grid">
+                    <div class="product-card">
+                        <div class="product-code">115-037543-00</div>
+                        <div class="product-name">YC230 Cuvettes</div>
+                        <div class="product-price">R$ 2,224.29</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-code">115-017932-00</div>
+                        <div class="product-name">Lamp (12V, 20W)</div>
+                        <div class="product-price">R$ 3,080.22</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                    
+                    <div class="product-card">
+                        <div class="product-code">223015</div>
+                        <div class="product-name">Yumizen C Cleaner 1.5L</div>
+                        <div class="product-price">R$ 62.15</div>
+                        <div class="product-quantity">
+                            <button class="quantity-control">-</button>
+                            <span class="quantity-value">0</span>
+                            <button class="quantity-control">+</button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="summary-container">
+                    <div class="summary-title">Current Selection</div>
+                    <div class="summary-item">
+                        <div>Yumizen C240 (without ISE) × 1</div>
+                        <div>R$ 84,230.79</div>
+                    </div>
+                    <div class="summary-total">
+                        <div>Total</div>
+                        <div>R$ 84,230.79</div>
+                    </div>
+                </div>
+                
+                <div class="navigation-controls">
+                    <button class="btn btn-outline" style="color: #003366; border-color: #003366;">
+                        <i class="fas fa-chevron-left"></i> Previous Step
+                    </button>
+                    <button class="btn btn-primary">
+                        Next Step: Reagents & Consumables <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Product selection functionality
+            const productCards = document.querySelectorAll('.product-card');
+            
+            productCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    // Toggle selection
+                    if (!this.classList.contains('selected')) {
+                        this.classList.add('selected');
+                        // Set quantity to 1 if it was 0
+                        const quantityValue = this.querySelector('.quantity-value');
+                        if (quantityValue.textContent === '0') {
+                            quantityValue.textContent = '1';
+                        }
+                    } else {
+                        this.classList.remove('selected');
+                    }
+                    updateSummary();
+                });
+            });
+            
+            // Quantity controls
+            const quantityControls = document.querySelectorAll('.quantity-control');
+            
+            quantityControls.forEach(control => {
+                control.addEventListener('click', function(e) {
+                    e.stopPropagation(); // Prevent triggering the card click event
+                    
+                    const card = this.closest('.product-card');
+                    const quantityValue = card.querySelector('.quantity-value');
+                    let quantity = parseInt(quantityValue.textContent);
+                    
+                    if (this.textContent === '+') {
+                        quantity++;
+                    } else if (this.textContent === '-' && quantity > 0) {
+                        quantity--;
+                    }
+                    
+                    quantityValue.textContent = quantity;
+                    
+                    // Update selection state
+                    if (quantity > 0) {
+                        card.classList.add('selected');
+                    } else {
+                        card.classList.remove('selected');
+                    }
+                    
+                    updateSummary();
+                });
+            });
+            
+            // Carousel step navigation
+            const carouselSteps = document.querySelectorAll('.carousel-step');
+            
+            carouselSteps.forEach(step => {
+                step.addEventListener('click', function() {
+                    // Remove active class from all steps
+                    carouselSteps.forEach(s => s.classList.remove('active'));
+                    // Add active class to clicked step
+                    this.classList.add('active');
+                    
+                    // Update content header based on selected step
+                    const stepTitle = this.querySelector('.step-title').textContent;
+                    document.querySelector('.content-header').textContent = stepTitle;
+                });
+            });
+            
+            // Function to update the summary
+            function updateSummary() {
+                // This would be implemented to recalculate the total based on selections
+                console.log('Summary updated');
+            }
+        });
+    </script>
+</body>
+</html>
